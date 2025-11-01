@@ -66,3 +66,114 @@ if (menuContainer) {
     menuContainer.appendChild(pizzaCard);
   });
 }
+
+// Validación del formulario de contacto con Bootstrap
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("contactForm");
+  const alertContainer = document.getElementById("formAlertContainer");
+  const phone = document.getElementById("phone");
+  const methodRadios = document.querySelectorAll('input[name="contactMethod"]');
+  const methodFeedback = document.getElementById("contactMethodFeedback");
+
+  if (!form) return;
+
+  // Restringe caracteres en teléfono: solo dígitos, espacio, guion y '+' al inicio
+  if (phone) {
+    phone.addEventListener("keydown", (e) => {
+      const allowedControl = [
+        "Backspace",
+        "Delete",
+        "Tab",
+        "Escape",
+        "Enter",
+        "ArrowLeft",
+        "ArrowRight",
+        "Home",
+        "End",
+      ];
+
+      // Permitir combinaciones de atajos comunes
+      if (e.ctrlKey || e.metaKey) return;
+
+      if (allowedControl.includes(e.key)) return;
+
+      // Dígitos
+      if (/^\d$/.test(e.key)) return;
+
+      // Espacio y guion
+      if (e.key === " " || e.key === "-") return;
+
+      // '+' solo al inicio y si aún no existe
+      if (e.key === "+") {
+        const { selectionStart } = e.target;
+        if (selectionStart === 0 && !e.target.value.includes("+")) return;
+      }
+
+      // Bloquear cualquier otro carácter
+      e.preventDefault();
+    });
+
+    // Sanitiza pegados: conserva solo + al inicio, dígitos, espacios y guiones
+    phone.addEventListener("paste", (e) => {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData("text");
+      // Mantener solo dígitos, espacios, guiones. '+' solo si está al inicio
+      let cleaned = text.replace(/[^\d\s+-]/g, "");
+      cleaned = cleaned.replace(/\+/g, "");
+      cleaned = "+" + cleaned.trim();
+      const start = phone.selectionStart;
+      const end = phone.selectionEnd;
+      const value = phone.value;
+      phone.value = value.slice(0, start) + cleaned + value.slice(end);
+    });
+  }
+
+  form.addEventListener("submit", (event) => {
+    // Mostrar/ocultar feedback del grupo de radios según selección
+    if (methodFeedback && methodRadios.length) {
+      const anyChecked = Array.from(methodRadios).some(r => r.checked);
+      if (!anyChecked) {
+        methodFeedback.classList.remove("d-none");
+      } else {
+        methodFeedback.classList.add("d-none");
+      }
+    }
+
+    if (!form.checkValidity()) {
+      event.preventDefault();
+      event.stopPropagation();
+    } else {
+      event.preventDefault();
+
+      // Construir mensaje de confirmación
+      const success = document.createElement("div");
+      success.className = "alert alert-success alert-dismissible fade show";
+      success.role = "alert";
+      success.innerHTML = `
+        ¡Gracias por contactarnos! Te responderemos muy pronto.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      `;
+
+      if (alertContainer) {
+        alertContainer.innerHTML = "";
+        alertContainer.appendChild(success);
+      }
+
+      form.reset();
+      form.classList.remove("was-validated");
+    }
+
+    form.classList.add("was-validated");
+  });
+
+  // Ocultar feedback cuando el usuario selecciona una opción
+  if (methodFeedback && methodRadios.length) {
+    methodRadios.forEach(r => {
+      r.addEventListener("change", () => {
+        if (Array.from(methodRadios).some(x => x.checked)) {
+          methodFeedback.classList.add("d-none");
+        }
+      });
+    });
+  }
+});

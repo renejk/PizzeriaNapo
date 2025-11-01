@@ -6,6 +6,9 @@ body {
     line-height: 1.6;
 }
 
+/* Desplazamiento suave para anclas del menú */
+html { scroll-behavior: smooth; }
+
 header {
     background-color: #1f1f1f;
     padding: 1rem;
@@ -214,6 +217,32 @@ footer {
     text-align: center;
     padding: 1rem;
     margin-top: 2rem;
+}
+
+/* Botón personalizado para el formulario (consistente con el estilo del sitio) */
+.btn-pizza {
+    border: none;
+    background: linear-gradient(135deg, #ff5722, #ffc107);
+    color: #121212;
+    padding: 0.6rem 1.2rem;
+    border-radius: 999px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.btn-pizza:hover {
+    transform: scale(1.03);
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Ajustes suaves para formularios en el tema oscuro */
+.form-control, .form-select, .form-check-input {
+    border-color: #333;
+}
+.form-control:focus, .form-select:focus {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
 }
 
 @media (max-width: 768px) {
